@@ -260,9 +260,8 @@ export const site = {
   phone: '+62 000 0000 0000', // TODO: ganti nomor asli
   location: 'Indonesia',
   socials: [
-    { label: 'Instagram', href: '#' },
-    { label: 'YouTube', href: '#' },
-    { label: 'LinkedIn', href: '#' },
-    { label: 'GitHub', href: '#' },
+    { label: 'Instagram', href: 'https://www.instagram.com/terramedia.ent' },
+    { label: 'YouTube', href: 'https://www.youtube.com/@TerraEntertainments' },
+    { label: 'GitHub', href: 'https://github.com/Terra-Interactive' },
   ],
 };
