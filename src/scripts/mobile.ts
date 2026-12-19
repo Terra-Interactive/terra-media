@@ -94,14 +94,14 @@ export function initCarousels() {
   });
 }
 
+
 // ── Stories (versi mobile section divisi, MobileStories.astro) ──
 //  Layar ter-pin; posisi scroll di dalam #m-stories menentukan layar mana yang tampil.
 //  Layar berikutnya naik menutupi layar sebelumnya (yang mengecil & menggelap).
 //  Saat scroll berhenti di tengah-tengah, otomatis "snap" ke layar terdekat.
 export function createStories(lenis: Lenis) {
   const root = document.getElementById('m-stories');
-  const noop = { update() {} };
-  if (!root) return noop;
+  if (!root) return { update() {} };
   const layers = [...root.querySelectorAll<HTMLElement>('[data-story]')];
   const dims = layers.map((l) => l.querySelector<HTMLElement>('[data-story-dim]'));
   const step = root.querySelector<HTMLElement>('[data-story-step]')!;
@@ -126,7 +126,7 @@ export function createStories(lenis: Lenis) {
     layers.forEach((layer, i) => {
       const d = i - p;
       if (d > 0) {
-        // layar yang akan datang: naik dari bawah, sudut membulat
+        // layar yang akan datang: naik dari bawah, sudut atas membulat
         const t = Math.min(1, d);
         layer.style.transform = `translate3d(0, ${(t * 100).toFixed(2)}%, 0)`;
         layer.style.borderRadius = `${(t * 28).toFixed(1)}px ${(t * 28).toFixed(1)}px 0 0`;

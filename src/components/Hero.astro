@@ -35,7 +35,7 @@ import { divisions, site } from '../data/divisions';
         {site.name} is home to four divisions: software &amp; games, film &amp; advertising, music, and market research. {site.tagline}
       </p>
 
-      <ul class="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4" data-reveal style="--delay:520ms">
+      <ul class="grid grid-cols-2 gap-x-8 gap-y-3 max-md:hidden sm:grid-cols-4" data-reveal style="--delay:520ms">
         {
           divisions.map((d) => (
             <li>

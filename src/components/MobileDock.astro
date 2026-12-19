@@ -16,7 +16,7 @@ const page = Astro.url.pathname.replace(/\//g, '');
   aria-label="Quick navigation"
   class="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] opacity-0 transition-[opacity,transform] duration-700 ease-out-expo data-[visible=true]:pointer-events-auto data-[visible=true]:opacity-100 data-[visible=false]:translate-y-6 md:hidden"
 >
-  <div class="flex items-center gap-1 rounded-full border border-bone/10 bg-ink/75 p-1.5 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.8)] backdrop-blur-xl">
+  <div class="flex items-center gap-0.5 rounded-full border border-bone/10 bg-ink/70 p-1 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.8)] backdrop-blur-xl">
     {
       divisions.map((d) => (
         <a
@@ -24,24 +24,21 @@ const page = Astro.url.pathname.replace(/\//g, '');
           data-dock-item={d.slug}
           data-active={page === d.slug ? "" : undefined}
           aria-label={d.name}
-          class="group flex h-11 items-center rounded-full px-2.5 transition-[background-color,padding] duration-500 ease-out-expo active:scale-95 data-[active]:bg-(--dc)/15 data-[active]:pr-4"
+          class="group grid size-10 place-items-center rounded-full opacity-45 transition-[background-color,opacity] duration-500 active:scale-90 data-[active]:bg-(--dc)/20 data-[active]:opacity-100"
           style={`--dc:${d.accent}`}
         >
-          <img src={d.icon} alt="" class="size-6 shrink-0 transition-transform duration-500 group-data-[active]:-rotate-6" width="24" height="24" />
-          <span class="grid grid-cols-[0fr] transition-[grid-template-columns] duration-500 ease-out-expo group-data-[active]:grid-cols-[1fr]">
-            <span class="overflow-hidden pl-0 text-sm font-medium whitespace-nowrap text-(--dc) transition-[padding] group-data-[active]:pl-2">{d.short}</span>
-          </span>
+          <img src={d.icon} alt="" class="size-5" width="20" height="20" />
         </a>
       ))
     }
-    <span class="mx-1 h-6 w-px bg-bone/15" aria-hidden="true"></span>
+    <span class="mx-1 h-5 w-px bg-bone/15" aria-hidden="true"></span>
     <a
       href={link('contact')}
       data-dock-item="contact"
       aria-label="Contact"
-      class="grid size-11 place-items-center rounded-full bg-bone text-ink transition-transform active:scale-90"
+      class="grid size-10 place-items-center rounded-full text-bone/70 transition-transform active:scale-90"
     >
-      <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current" stroke-width="1.8"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
+      <svg viewBox="0 0 24 24" class="size-[18px] fill-none stroke-current" stroke-width="1.8"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
     </a>
   </div>
 </nav>

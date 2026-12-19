@@ -1,8 +1,8 @@
 ---
 // ─────────────────────────────────────────────────────────────
 //  Versi MOBILE dari section divisi (desktop memakai DivisionSection).
-//  Gaya "stories": tiap divisi satu layar penuh yang ter-pin.
-//  - swipe ke atas  → divisi berikutnya naik menutupi yang lama
+//  Gaya "stories", isi dibuat minimal:
+//  - swipe ke atas    → divisi berikutnya naik menutupi yang lama
 //  - swipe ke samping → karya di divisi itu, garis progres di atas
 //  Logika scroll/snap di src/scripts/mobile.ts (createStories).
 // ─────────────────────────────────────────────────────────────
@@ -17,113 +17,61 @@ const slideW = (r: number) => `width:min(80vw, calc(var(--mh) * ${r.toFixed(4)})
 const article = (s: string) => (/^[aeiou]/i.test(s) ? 'an' : 'a');
 ---
 
-<section id="m-stories" class="relative md:hidden" style={`--n:${divisions.length}`} aria-label="Divisions">
+<section id="m-stories" class="relative md:hidden" aria-label="Divisions">
   <!-- layar yang ter-pin selama (jumlah divisi - 1) × tinggi layar -->
   <div data-stories-viewer class="sticky top-0 h-svh overflow-hidden bg-ink">
     {
       divisions.map((d, i) => {
         const n = d.works.length;
-        const r = n ? ratio(d, d.works[0]) : 1;
         return (
           <article
             data-story={i}
-            class="story absolute inset-0 flex flex-col overflow-hidden px-5 pt-[4.75rem] pb-[calc(6.25rem+env(safe-area-inset-bottom))] will-change-transform"
-            style={`z-index:${i + 1};--c:${d.color};--hi:${d.accent};--dk:${d.dark};background:${d.dark}`}
+            class="story absolute inset-0 flex flex-col justify-center overflow-hidden px-6 pt-[4.5rem] pb-[calc(6rem+env(safe-area-inset-bottom))] will-change-transform"
+            style={`z-index:${i + 1};--hi:${d.accent};background:${d.dark}`}
             aria-label={d.name}
           >
-            <!-- latar: cahaya + ikon besar -->
-            <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-              <div class="absolute -top-[15%] -right-[40%] size-[110vw] rounded-full opacity-40 blur-[90px]" style={`background:${d.color}`} />
-              <div class="absolute -bottom-[25%] -left-[40%] size-[90vw] rounded-full opacity-20 blur-[90px]" style={`background:${d.accent}`} />
-              <span class="story-icon display absolute -right-[4%] -bottom-[4%] text-[58vw] leading-none text-bone opacity-[0.05]">{d.index}</span>
-            </div>
+            <div class="pointer-events-none absolute -top-[20%] -right-[45%] -z-10 size-[115vw] rounded-full opacity-30 blur-[100px]" style={`background:${d.color}`} aria-hidden="true" />
             <!-- gelap saat tertimpa layar berikutnya -->
             <div data-story-dim class="pointer-events-none absolute inset-0 z-20 bg-black opacity-0" aria-hidden="true" />
 
-            <div data-st style="--i:0" class="flex items-center justify-between gap-4 text-xs">
-              <span class="flex items-center gap-2">
-                <span class="font-mono" style={`color:${d.accent}`}>{d.index}</span>
-                <span class="eyebrow text-[0.62rem] text-bone/60">{d.tagline}</span>
-              </span>
-              <span class="font-mono text-bone/40">{i + 1}/{divisions.length}</span>
+            <!-- nomor + garis progres karya (garis diisi mobile.ts) + link semua karya -->
+            <div data-st style="--i:0" class="flex items-center gap-3 font-mono text-xs">
+              <span style={`color:${d.accent}`}>{d.index}</span>
+              <div id={`bars-${d.slug}`} class="story-bars flex h-[2px] flex-1 gap-1 bg-bone/10" />
+              {n > 0 && <a href={`/${d.slug}`} class="text-bone/45 active:text-bone">All work</a>}
             </div>
-            <!-- garis progres karya (diisi mobile.ts) -->
-            <div data-st style="--i:0" id={`bars-${d.slug}`} class="story-bars mt-3 flex h-[3px] gap-1" />
 
-            <img data-st style="--i:1" src={d.logo} alt={d.name} class="story-logo mt-6 h-14 w-auto self-start" width="2000" height="630" />
-            <p data-st style="--i:2" class:list={['story-desc mt-4 text-[0.95rem] leading-snug text-bone/75', n ? 'line-clamp-4' : 'story-desc-full']}>{d.description}</p>
+            <img data-st style="--i:1" src={d.logo} alt={d.name} class="mt-10 h-12 w-auto self-start" width="2000" height="630" />
+            <p data-st style="--i:2" class="mt-3 text-sm text-bone/50">{n ? d.tagline : d.description}</p>
 
-            <!-- karya: swipe ke samping -->
-            <div data-st style="--i:3" class="mt-6 min-h-0 flex-1">
+            <div data-st style="--i:3" class="mt-10">
               {
                 n === 0 ? (
-                  <a
-                    href="#contact"
-                    class="flex h-(--mh) flex-col justify-between rounded-2xl border border-dashed border-bone/25 p-6 transition-transform active:scale-[0.98]"
-                  >
-                    <span class="eyebrow flex items-center gap-2 text-[0.62rem] text-bone/60">
-                      <span class="size-1.5 animate-pulse rounded-full" style={`background:${d.accent}`} />
-                      Showcase coming soon
-                    </span>
-                    <span class="display text-3xl leading-none">
-                      Our first {d.short} showcase <span class="text-bone/40">could be yours.</span>
-                    </span>
-                    <span class="inline-flex items-center gap-2 self-start rounded-full px-4 py-2 text-sm font-medium text-ink" style={`background:${d.accent}`}>
-                      Start {article(d.short)} {d.short} project →
-                    </span>
+                  <a href="#contact" class="text-sm">
+                    <span class="text-bone/40">Showcase coming soon · </span>
+                    <span style={`color:${d.accent}`}>Start {article(d.short)} {d.short} project →</span>
                   </a>
                 ) : (
-                  <div data-carousel data-carousel-dots={`bars-${d.slug}`} class="h-track -mx-5 flex items-start gap-3 overflow-x-auto px-5">
+                  <div data-carousel data-carousel-dots={`bars-${d.slug}`} class="h-track -mx-6 flex items-start gap-4 overflow-x-auto px-6">
                     {d.works.map((w, wi) => {
                       const ext = !!w.href && /^https?:\/\//.test(w.href);
                       return (
                         <div class="shrink-0" style={slideW(ratio(d, w))}>
                           <WorkCard work={w} division={d} index={wi} bare />
-                          <div class="mt-3 flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                              <h3 class="display truncate text-xl leading-tight">{w.title}</h3>
-                              <p class="mt-0.5 truncate text-xs text-bone/50">{w.category}{w.year ? ` · ${w.year}` : ''}</p>
-                            </div>
-                            {w.href && (
-                              <a
-                                href={w.href}
-                                {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                                aria-label={`Open ${w.title}`}
-                                class="grid size-9 shrink-0 place-items-center rounded-full text-ink transition-transform active:scale-90"
-                                style={`background:${d.accent}`}
-                              >
-                                <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2"><path d="M7 17L17 7M8 7h9v9" /></svg>
-                              </a>
-                            )}
-                          </div>
+                          {w.href ? (
+                            <a href={w.href} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="mt-3 flex items-baseline gap-2">
+                              <h3 class="display truncate text-lg leading-tight">{w.title}</h3>
+                              <span class="shrink-0 text-sm" style={`color:${d.accent}`}>↗</span>
+                            </a>
+                          ) : (
+                            <h3 class="display mt-3 truncate text-lg leading-tight">{w.title}</h3>
+                          )}
                         </div>
                       );
                     })}
-                    <a
-                      href="#contact"
-                      class="flex shrink-0 flex-col justify-between rounded-2xl border border-dashed border-bone/25 p-5 transition-transform active:scale-[0.98]"
-                      style={`${slideW(Math.max(r, 0.75))};height:calc(min(80vw, var(--mh) * ${Math.max(r, 0.75).toFixed(4)}) / ${r.toFixed(4)})`}
-                    >
-                      <span class="eyebrow text-[0.6rem] text-bone/50">Open for projects</span>
-                      <span class="display text-2xl leading-none">
-                        Your project <span class="text-bone/40">could be next.</span>
-                      </span>
-                      <span class="text-sm font-medium" style={`color:${d.accent}`}>Let's talk →</span>
-                    </a>
                   </div>
                 )
               }
-            </div>
-
-            <div data-st style="--i:4" class="mt-4 flex items-center justify-between gap-4">
-              <a href={`/${d.slug}`} class="inline-flex items-center gap-2 rounded-full border border-bone/20 px-4 py-2 text-sm transition-transform active:scale-95">
-                All {d.short} work
-                <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </a>
-              <span class="story-hint flex items-center gap-1.5 font-mono text-[0.65rem] tracking-wider text-bone/40 uppercase">
-                <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current" stroke-width="2"><path d="M6 15l6-6 6 6" /></svg>
-                {i < divisions.length - 1 ? divisions[i + 1].short : 'Contact'}
-              </span>
             </div>
           </article>
         );
@@ -151,14 +99,9 @@ const article = (s: string) => (/^[aeiou]/i.test(s) ? 'an' : 'a');
 </section>
 
 <style is:global>
-  /* tinggi media karya = sisa ruang layar (ponsel pendek → lebih kecil, isi lebih ringkas) */
+  /* tinggi media karya = sisa ruang layar */
   [data-stories-viewer] {
-    --mh: clamp(120px, calc(100svh - 545px), 380px);
-  }
-  @media (max-height: 720px) {
-    [data-stories-viewer] { --mh: clamp(120px, calc(100svh - 470px), 380px); }
-    .story-desc:not(.story-desc-full) { -webkit-line-clamp: 2; }
-    .story-logo { height: 2.75rem; margin-top: 1rem; }
+    --mh: clamp(150px, calc(100svh - 420px), 400px);
   }
 
   /* isi layar aktif masuk bergiliran */
@@ -174,27 +117,12 @@ const article = (s: string) => (/^[aeiou]/i.test(s) ? 'an' : 'a');
     transform: none;
     transition-delay: calc(var(--i) * 70ms);
   }
-  .story-icon {
-    transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
-    transform: rotate(-8deg) scale(0.9);
-  }
-  .story[data-active] .story-icon {
-    transform: none;
-  }
-  .story-hint svg {
-    animation: story-bob 1.6s ease-in-out infinite;
-  }
-  @keyframes story-bob {
-    50% { transform: translateY(-3px); }
-  }
 
   /* garis progres ala stories */
   .story-bars button {
     flex: 1;
-    border-radius: 999px;
-    background: rgb(225 225 225 / 0.18);
-    overflow: hidden;
     position: relative;
+    overflow: hidden;
   }
   .story-bars button::after {
     content: '';

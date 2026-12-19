@@ -10,7 +10,7 @@ const year = new Date().getFullYear();
         <img src="/logos/terra-media.svg" alt="Terra Media" class="h-14 w-auto" width="178" height="56" />
         <p class="mt-6 max-w-xs text-sm text-bone/50">{site.tagline}</p>
       </div>
-      <div>
+      <div class="max-md:hidden">
         <p class="eyebrow mb-5 text-bone/40">Divisions</p>
         <ul class="space-y-3">
           {
@@ -27,7 +27,7 @@ const year = new Date().getFullYear();
       </div>
       <div>
         <p class="eyebrow mb-5 text-bone/40">Social</p>
-        <ul class="space-y-3">
+        <ul class="flex flex-wrap gap-x-6 gap-y-2 md:block md:space-y-3">
           {
             site.socials.map((s) => (
               <li>
