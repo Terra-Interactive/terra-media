@@ -44,7 +44,7 @@ const contain = work.imageFit === 'contain';
 <Tag
   href={Tag === 'a' ? work.href : undefined}
   {...(Tag === 'a' ? extAttrs : {})}
-  class:list={['group block', className]}
+  class:list={['group block transition-transform duration-300', Tag === 'a' && 'active:scale-[0.98]', className]}
   data-cursor={playable ? undefined : work.href ? 'Open' : 'View'}
   data-player={playable ? JSON.stringify(tracks.map((t) => t.src)) : undefined}
   data-playing="false"

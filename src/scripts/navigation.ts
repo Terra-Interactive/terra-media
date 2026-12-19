@@ -19,6 +19,14 @@ const CURTAIN_MS = 700;
 
 let busy = false;
 
+// Cari section tujuan untuk #id. Di mobile section divisi desktop disembunyikan,
+// jadi pakai versi mobile-nya ([data-alias="id"], lihat MobileStories.astro).
+export function findSection(id: string): HTMLElement | null {
+  const el = document.getElementById(id);
+  if (el && el.getClientRects().length) return el;
+  return document.querySelector<HTMLElement>(`[data-alias="${CSS.escape(id)}"]`) ?? el;
+}
+
 function targetTop(lenis: Lenis, target: HTMLElement | number) {
   if (typeof target === 'number') return clamp(target, 0, lenis.limit);
   return clamp(target.getBoundingClientRect().top + lenis.scroll, 0, lenis.limit);
@@ -96,9 +104,19 @@ export function bindAnchors(lenis: Lenis) {
     const href = a.getAttribute('href') || '';
     const url = new URL(href, location.href);
     if (!url.hash || url.pathname !== location.pathname) return;
-    const el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    const el = findSection(decodeURIComponent(url.hash.slice(1)));
     if (!el) return;
     e.preventDefault();
     glideTo(lenis, el);
   });
+
+  // datang dari halaman lain dengan /#divisi → langsung ke section yang benar
+  if (location.hash) {
+    const go = () => {
+      const el = findSection(decodeURIComponent(location.hash.slice(1)));
+      if (el) lenis.scrollTo(el, { immediate: true, force: true });
+    };
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+  }
 }

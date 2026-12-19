@@ -1,5 +1,5 @@
 ---
-import { divisions } from '../data/divisions';
+import { divisions, site } from '../data/divisions';
 
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
 const link = (hash: string) => (isHome ? `#${hash}` : `/#${hash}`);
@@ -56,31 +56,63 @@ const link = (hash: string) => (isHome ? `#${hash}` : `/#${hash}`);
   </nav>
 </header>
 
-<!-- Menu mobile -->
+<!-- Menu mobile: layar penuh, baris divisi muncul bergiliran -->
 <div
   id="mobile-menu"
-  class="pointer-events-none fixed inset-0 z-[45] flex flex-col justify-end bg-ink px-6 pb-12 opacity-0 transition-opacity duration-500 data-[open]:pointer-events-auto data-[open]:opacity-100 lg:hidden"
+  class="pointer-events-none fixed inset-0 z-[45] flex flex-col overflow-hidden bg-ink px-5 pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] opacity-0 invisible transition-[opacity,visibility] duration-500 data-[open]:pointer-events-auto data-[open]:opacity-100 data-[open]:visible lg:hidden"
 >
-  <ul class="space-y-2">
+  <!-- cahaya warna divisi di belakang -->
+  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <div class="absolute -top-[20%] -left-[30%] size-[90vmax] rounded-full opacity-25 blur-[120px]" style={`background:${divisions[0].color}`}></div>
+    <div class="absolute -right-[35%] -bottom-[25%] size-[90vmax] rounded-full opacity-20 blur-[120px]" style={`background:${divisions[2].color}`}></div>
+  </div>
+
+  <p class="menu-item eyebrow mb-4 text-bone/40" style="--i:0">Divisions</p>
+  <ul class="flex-1 border-t border-line">
     {
-      divisions.map((d) => (
-        <li>
-          <a href={link(d.slug)} class="display flex items-baseline gap-4 text-5xl sm:text-6xl">
-            <span class="font-mono text-sm font-normal tracking-normal" style={`color:${d.accent}`}>{d.index}</span>
-            {d.short}
+      divisions.map((d, i) => (
+        <li class="menu-item border-b border-line" style={`--i:${i + 1}`}>
+          <a href={link(d.slug)} class="group relative flex items-center gap-4 py-4 active:bg-bone/5">
+            <span class="absolute inset-y-3 -left-5 w-1 origin-left scale-y-0 rounded-r transition-transform duration-300 group-active:scale-y-100" style={`background:${d.accent}`} />
+            <img src={d.icon} alt="" class="size-11 shrink-0" width="44" height="44" />
+            <span class="min-w-0 flex-1">
+              <span class="display block text-4xl leading-none sm:text-5xl">{d.short}</span>
+              <span class="mt-1 block truncate text-sm text-bone/50">{d.tagline}</span>
+            </span>
+            <span class="font-mono text-xs" style={`color:${d.accent}`}>{d.index}</span>
           </a>
         </li>
       ))
     }
-    <li>
-      <a href={link('contact')} class="display flex items-baseline gap-4 text-5xl text-bone/50 sm:text-6xl">
-        <span class="font-mono text-sm font-normal tracking-normal">05</span>Contact
-      </a>
-    </li>
   </ul>
+
+  <div class="menu-item mt-8" style={`--i:${divisions.length + 1}`}>
+    <a href={link('contact')} class="flex items-center justify-between rounded-full bg-bone px-6 py-4 font-medium text-ink active:scale-[0.98] transition-transform">
+      Start a Project
+      <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-bone/50">
+      <a href={`mailto:${site.email}`} class="text-bone/80">{site.email}</a>
+      <span class="flex flex-wrap gap-x-4 gap-y-1">
+        {site.socials.map((s) => <a href={s.href} class="hover:text-bone">{s.label}</a>)}
+      </span>
+    </div>
+  </div>
 </div>
 
 <style>
+  .menu-item {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.5s ease,
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  #mobile-menu[data-open] .menu-item {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i) * 60ms + 120ms);
+  }
   #menu-toggle[aria-expanded='true'] > span > span:first-child {
     transform: translateY(3.5px) rotate(45deg);
   }

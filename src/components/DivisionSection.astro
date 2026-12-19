@@ -24,10 +24,13 @@ let gridCols = ['', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-3'][n] ?? 
 let inviteSpan = n === 3 ? 'md:col-span-3' : '';
 let inviteWide = n === 3;
 if (poster) {
-  gridCols = n ? 'sm:grid-cols-2 md:grid-cols-4' : '';
+  gridCols = n ? 'md:grid-cols-4' : '';
   inviteSpan = ['', 'md:col-span-3', 'md:col-span-2', 'md:col-span-1'][n] ?? '';
   inviteWide = n === 1;
 }
+
+// mobile: 2–3 karya jadi carousel swipe (lebar slide di bawah)
+const slideW = poster ? 'w-[68vw] shrink-0 sm:w-[44vw] md:w-auto' : 'w-[84vw] shrink-0 sm:w-[60vw] md:w-auto';
 
 // lebar kartu di galeri horizontal
 const cardW = poster
@@ -82,23 +85,23 @@ const cardW = poster
 
         <div>
           <p class="eyebrow mb-6 text-bone/50" data-reveal>Services</p>
-          <ul class="border-t border-line">
+          <ul class="flex flex-wrap gap-2 md:block md:border-t md:border-line">
             {
               d.services.map((s, i) => (
                 <li
-                  class="group flex items-center justify-between border-b border-line py-4 text-lg md:text-xl"
+                  class="group flex items-center justify-between rounded-full border border-line bg-bone/[0.03] px-4 py-2 text-sm md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-4 md:text-xl"
                   data-reveal
                   style={`--delay:${i * 70}ms`}
                 >
                   <span class="transition-transform duration-500 group-hover:translate-x-2">{s}</span>
-                  <span class="font-mono text-xs text-bone/30">0{i + 1}</span>
+                  <span class="hidden font-mono text-xs text-bone/30 md:inline">0{i + 1}</span>
                 </li>
               ))
             }
           </ul>
           <a
             href={`/${d.slug}`}
-            class="mt-10 inline-flex items-center gap-3 rounded-full px-6 py-3 font-medium text-ink transition-transform hover:scale-105"
+            class="mt-10 inline-flex items-center gap-3 rounded-full px-6 py-3 font-medium text-ink transition-transform hover:scale-105 active:scale-95"
             style={`background:${d.accent}`}
             data-reveal
           >
@@ -125,7 +128,8 @@ const cardW = poster
           </div>
           <div
             data-hscroll-track
-            class="h-track flex gap-6 overflow-x-auto px-[clamp(1.25rem,4vw,3.5rem)] pb-4 will-change-transform md:w-max md:gap-10 md:overflow-visible md:pb-0"
+            data-carousel
+            class="h-track flex gap-4 overflow-x-auto px-[clamp(1.25rem,4vw,3.5rem)] pb-4 will-change-transform md:w-max md:gap-10 md:overflow-visible md:pb-0"
           >
             {d.works.map((w, i) => (
               <WorkCard work={w} division={d} index={i} class={cardW} />
@@ -143,13 +147,21 @@ const cardW = poster
         {n === 1 ? (
           <FeaturedWork work={d.works[0]} division={d} />
         ) : (
-        <div class:list={['grid grid-cols-1 gap-x-8 gap-y-14', gridCols]}>
+        <div
+          data-carousel={n > 0 ? '' : undefined}
+          class:list={[
+            n > 0
+              ? 'h-track -mx-[clamp(1.25rem,4vw,3.5rem)] flex gap-4 overflow-x-auto px-[clamp(1.25rem,4vw,3.5rem)] pb-2 md:mx-0 md:grid md:gap-x-8 md:gap-y-14 md:overflow-visible md:px-0 md:pb-0'
+              : 'grid grid-cols-1',
+            gridCols,
+          ]}
+        >
           {d.works.map((w, i) => (
-            <div data-reveal style={`--delay:${i * 100}ms`}>
+            <div data-reveal style={`--delay:${i * 100}ms`} class={slideW}>
               <WorkCard work={w} division={d} index={i} />
             </div>
           ))}
-          <div data-reveal style={`--delay:${n * 100}ms`} class={inviteSpan}>
+          <div data-reveal style={`--delay:${n * 100}ms`} class:list={[inviteSpan, n > 0 && slideW]}>
             <InviteCard division={d} empty={n === 0} wide={inviteWide} class={n === 0 ? 'h-full md:min-h-[26rem]' : 'h-full'} />
           </div>
         </div>

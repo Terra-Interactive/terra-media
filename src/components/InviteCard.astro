@@ -17,7 +17,7 @@ const article = /^[aeiou]/i.test(d.short) ? 'an' : 'a';
   href="#contact"
   data-cursor="Talk"
   class:list={[
-    'group relative isolate flex min-h-[18rem] flex-col justify-between overflow-hidden rounded-2xl border border-dashed border-bone/20 p-7 transition-colors duration-500 hover:border-transparent md:p-9',
+    'group relative isolate flex min-h-[18rem] flex-col justify-between overflow-hidden rounded-2xl border border-dashed border-bone/20 p-7 transition-[border-color,transform] duration-500 hover:border-transparent active:scale-[0.98] md:p-9',
     wide && 'md:min-h-0 md:flex-row md:items-end md:justify-between md:gap-10',
     className,
   ]}

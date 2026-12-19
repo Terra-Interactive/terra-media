@@ -178,6 +178,8 @@
 /* ── Horizontal showcase (mobile: swipe biasa) ───────────────── */
 .h-track {
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 .h-track::-webkit-scrollbar { display: none; }
@@ -196,4 +198,27 @@
   .animate-drift {
     animation: none !important;
   }
+}
+
+/* ── Carousel mobile: titik indikator ─────────────────────── */
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+}
+.carousel-dots[hidden] { display: none; }
+.carousel-dots button {
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  background: rgb(225 225 225 / 0.25);
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.5s;
+}
+.carousel-dots button[data-active] {
+  width: 22px;
+  background: var(--hi, #e1e1e1);
+}
+@media (min-width: 768px) {
+  .carousel-dots { display: none; }
 }

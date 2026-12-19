@@ -12,6 +12,7 @@ import Lenis from 'lenis';
 import { bindAnchors } from './navigation';
 import { createScrollbar } from './scrollbar';
 import { initReveal } from './reveal';
+import { createDock, createStories, initCarousels } from './mobile';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const desktop = window.matchMedia('(min-width: 768px)');
@@ -27,6 +28,9 @@ const lenis = new Lenis({
 // klik anchor (#divisi) → glide / transisi tirai, bukan lompatan cepat
 bindAnchors(lenis);
 const scrollbar = createScrollbar(lenis);
+const dock = createDock();
+const stories = createStories(lenis);
+initCarousels();
 
 function raf(time: number) {
   lenis.raf(time);
@@ -147,6 +151,8 @@ lenis.on('scroll', (l: Lenis) => {
   updateTheme();
   updateSkew(l.velocity);
   scrollbar.update();
+  dock.update();
+  stories.update();
 });
 
 function refresh() {
@@ -157,11 +163,15 @@ function refresh() {
   updateHScroll();
   updateTheme();
   scrollbar.layout();
+  dock.update();
+  stories.update();
 }
 window.addEventListener('glide:jumped', () => {
   updateParallax();
   updateHScroll();
   updateTheme();
+  dock.update();
+  stories.update();
 });
 window.addEventListener('resize', debounce(refresh, 150));
 desktop.addEventListener('change', refresh);
@@ -200,12 +210,14 @@ menuBtn?.addEventListener('click', () => {
   const open = menuBtn.getAttribute('aria-expanded') === 'true';
   menuBtn.setAttribute('aria-expanded', String(!open));
   menu?.toggleAttribute('data-open', !open);
+  dock.setMenuOpen(!open);
   open ? lenis.start() : lenis.stop();
 });
 menu?.querySelectorAll('a').forEach((a) =>
   a.addEventListener('click', () => {
     menuBtn?.setAttribute('aria-expanded', 'false');
     menu.removeAttribute('data-open');
+    dock.setMenuOpen(false);
     lenis.start();
   }),
 );

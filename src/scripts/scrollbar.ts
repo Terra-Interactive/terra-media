@@ -56,6 +56,7 @@ export function createScrollbar(lenis: Lenis) {
     thumbH = Math.max(36, (window.innerHeight / docH) * railH);
     thumb.style.height = `${thumbH}px`;
     for (const m of markers) {
+      m.el.hidden = !m.section.getClientRects().length; // section tersembunyi (versi mobile/desktop)
       const top = m.section.getBoundingClientRect().top + lenis.scroll;
       const ratio = lenis.limit ? Math.min(1, top / lenis.limit) : 0;
       m.el.style.top = `${(ratio * (railH - thumbH) + thumbH / 2).toFixed(1)}px`;

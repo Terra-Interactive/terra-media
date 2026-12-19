@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Scrollbar from '../components/Scrollbar.astro';
 import Curtain from '../components/Curtain.astro';
+import MobileDock from '../components/MobileDock.astro';
 import { site } from '../data/divisions';
 
 interface Props {
@@ -56,6 +57,7 @@ const {
 
     <Scrollbar />
     <Curtain />
+    <MobileDock />
     <div id="cursor" class="cursor" aria-hidden="true"><span></span></div>
     <div class="grain" aria-hidden="true"></div>
 

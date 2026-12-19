@@ -5,6 +5,7 @@ import Manifesto from '../components/Manifesto.astro';
 import DivisionIndex from '../components/DivisionIndex.astro';
 import DivisionSection from '../components/DivisionSection.astro';
 import Contact from '../components/Contact.astro';
+import MobileStories from '../components/MobileStories.astro';
 import { divisions } from '../data/divisions';
 ---
 
@@ -12,6 +13,10 @@ import { divisions } from '../data/divisions';
   <Hero />
   <Manifesto />
   <DivisionIndex />
-  {divisions.map((d) => <DivisionSection division={d} />)}
+  <!-- desktop: section panjang per divisi · mobile: stories layar penuh -->
+  <div class="max-md:hidden">
+    {divisions.map((d) => <DivisionSection division={d} />)}
+  </div>
+  <MobileStories />
   <Contact />
 </Layout>
