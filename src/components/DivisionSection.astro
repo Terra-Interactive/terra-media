@@ -1,0 +1,160 @@
+---
+import type { Division } from '../data/divisions';
+import WorkCard from './WorkCard.astro';
+import InviteCard from './InviteCard.astro';
+import FeaturedWork from './FeaturedWork.astro';
+
+interface Props {
+  division: Division;
+}
+const { division: d } = Astro.props;
+
+// Layout showcase menyesuaikan jumlah karya:
+// 0 → kartu "coming soon"
+// 1 → layout featured (media + detail besar) + kartu ajakan melebar
+// 2 → 2 karya + kartu ajakan (3 kolom)
+// 3 → 3 karya (3 kolom) + kartu ajakan melebar di bawah
+// ≥4 → galeri horizontal ter-pin
+// Pictures (poster 3:4) memakai 4 kolom; kartu ajakan mengisi sisa kolom.
+const n = d.works.length;
+const pinned = n >= 4;
+const poster = d.slug === 'pictures';
+
+let gridCols = ['', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-3'][n] ?? '';
+let inviteSpan = n === 3 ? 'md:col-span-3' : '';
+let inviteWide = n === 3;
+if (poster) {
+  gridCols = n ? 'sm:grid-cols-2 md:grid-cols-4' : '';
+  inviteSpan = ['', 'md:col-span-3', 'md:col-span-2', 'md:col-span-1'][n] ?? '';
+  inviteWide = n === 1;
+}
+
+// lebar kartu di galeri horizontal
+const cardW = poster
+  ? 'w-[60vw] shrink-0 sm:w-[40vw] md:w-[22vw] lg:w-[19vw]'
+  : 'w-[80vw] shrink-0 sm:w-[55vw] md:w-[36vw] lg:w-[30vw]';
+---
+
+<section id={d.slug} data-scroll-label={d.short} data-scroll-icon={d.icon} class="relative" data-theme-color={d.accent} style={`--c:${d.color};--hi:${d.accent};--dk:${d.dark}`}>
+  <!-- Intro divisi -->
+  <div class="relative overflow-hidden py-28 md:py-40">
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <div data-speed="0.15" class="absolute inset-0">
+        <div class="absolute top-1/4 -right-[10%] size-[50vmax] rounded-full opacity-30 blur-[140px]" style={`background:${d.color}`}></div>
+      </div>
+      <!-- ikon besar parallax -->
+      <img
+        src={d.icon}
+        alt=""
+        data-speed="-0.12"
+        class="absolute top-[15%] -right-[8%] w-[48vw] max-w-[720px] opacity-[0.07]"
+        width="667"
+        height="629"
+      />
+    </div>
+
+    <div class="container-x">
+      <div class="flex items-center gap-4" data-reveal>
+        <span class="font-mono text-sm" style={`color:${d.accent}`}>{d.index}</span>
+        <span class="h-px w-16" style={`background:${d.accent}`}></span>
+        <span class="eyebrow text-bone/60">{d.tagline}</span>
+      </div>
+
+      <img src={d.logo} alt={d.name} class="mt-10 h-auto w-[min(100%,560px)]" width="2000" height="630" data-reveal style="--delay:100ms" />
+
+      <div class="mt-16 grid gap-14 md:mt-24 md:grid-cols-[1.2fr_1fr] md:gap-20">
+        <div>
+          <p class="display text-3xl leading-[1.05] text-bone md:text-5xl" data-reveal>
+            {d.description}
+          </p>
+          <dl class="mt-12 flex gap-12" data-reveal style="--delay:150ms">
+            {
+              d.stats.map((s) => (
+                <div>
+                  <dt class="sr-only">{s.label}</dt>
+                  <dd class="display text-5xl md:text-6xl" style={`color:${d.accent}`}>{s.value}</dd>
+                  <dd class="mt-2 text-sm text-bone/50">{s.label}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div>
+          <p class="eyebrow mb-6 text-bone/50" data-reveal>Services</p>
+          <ul class="border-t border-line">
+            {
+              d.services.map((s, i) => (
+                <li
+                  class="group flex items-center justify-between border-b border-line py-4 text-lg md:text-xl"
+                  data-reveal
+                  style={`--delay:${i * 70}ms`}
+                >
+                  <span class="transition-transform duration-500 group-hover:translate-x-2">{s}</span>
+                  <span class="font-mono text-xs text-bone/30">0{i + 1}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <a
+            href={`/${d.slug}`}
+            class="mt-10 inline-flex items-center gap-3 rounded-full px-6 py-3 font-medium text-ink transition-transform hover:scale-105"
+            style={`background:${d.accent}`}
+            data-reveal
+          >
+            All {d.short} work
+            <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {
+    pinned ? (
+      /* ≥ 4 karya: galeri horizontal ter-pin (desktop), swipe (mobile) */
+      <div data-hscroll class="relative">
+        <div data-hscroll-sticky class="overflow-hidden md:sticky md:top-0 md:flex md:h-svh md:flex-col md:justify-center">
+          <div class="container-x mb-8 flex items-end justify-between gap-6 md:mb-12">
+            <h2 class="display text-4xl md:text-6xl">
+              Selected <span style={`color:${d.accent}`}>{d.short}</span>
+            </h2>
+            <div class="hidden h-px w-40 bg-line md:block">
+              <div class="h-full origin-left" style={`background:${d.accent};transform:scaleX(var(--progress,0))`} />
+            </div>
+          </div>
+          <div
+            data-hscroll-track
+            class="h-track flex gap-6 overflow-x-auto px-[clamp(1.25rem,4vw,3.5rem)] pb-4 will-change-transform md:w-max md:gap-10 md:overflow-visible md:pb-0"
+          >
+            {d.works.map((w, i) => (
+              <WorkCard work={w} division={d} index={i} class={cardW} />
+            ))}
+            <InviteCard division={d} class={poster ? `${cardW} md:aspect-[3/4]` : 'w-[80vw] shrink-0 sm:w-[55vw] md:aspect-[4/3] md:w-[30vw] lg:w-[26vw]'} />
+          </div>
+        </div>
+      </div>
+    ) : (
+      /* 0–3 karya: grid biasa + kartu ajakan supaya tidak terasa kosong */
+      <div class="container-x pb-28 md:pb-40">
+        <h2 class="display mb-8 text-4xl md:mb-12 md:text-6xl" data-reveal>
+          {n ? <>Selected <span style={`color:${d.accent}`}>{d.short}</span></> : <><span style={`color:${d.accent}`}>{d.short}</span> showcase</>}
+        </h2>
+        {n === 1 ? (
+          <FeaturedWork work={d.works[0]} division={d} />
+        ) : (
+        <div class:list={['grid grid-cols-1 gap-x-8 gap-y-14', gridCols]}>
+          {d.works.map((w, i) => (
+            <div data-reveal style={`--delay:${i * 100}ms`}>
+              <WorkCard work={w} division={d} index={i} />
+            </div>
+          ))}
+          <div data-reveal style={`--delay:${n * 100}ms`} class={inviteSpan}>
+            <InviteCard division={d} empty={n === 0} wide={inviteWide} class={n === 0 ? 'h-full md:min-h-[26rem]' : 'h-full'} />
+          </div>
+        </div>
+        )}
+      </div>
+    )
+  }
+</section>

@@ -1,0 +1,144 @@
+---
+// Artwork placeholder, dipakai selama belum ada gambar asli.
+// Ganti dengan mengisi `image` di src/data/divisions.ts.
+//   interactive → grid piksel     poster → poster film (3:4)
+//   metrics     → candlestick     audio  → waveform (progress ikut --p)
+//   cover       → cover album (1:1)
+export type PlaceholderKind = 'interactive' | 'poster' | 'metrics' | 'audio' | 'cover';
+
+interface Props {
+  kind: PlaceholderKind;
+  seed: number;
+  color: string;
+  accent: string;
+  dark: string;
+  title?: string;
+  client?: string;
+}
+const { kind, seed, color, accent, dark, title = '', client = '' } = Astro.props;
+
+// random deterministik supaya hasil build selalu sama
+let s = seed * 9301 + 49297;
+const rnd = () => {
+  s = (s * 9301 + 49297) % 233280;
+  return s / 233280;
+};
+
+// metrics: candlestick + garis harga
+const candles = Array.from({ length: 22 }, (_, i) => {
+  const base = 120 + Math.sin(i / 3 + seed) * 40 - i * 2.5;
+  const open = base + (rnd() - 0.5) * 30;
+  const close = base + (rnd() - 0.5) * 30;
+  const hi = Math.min(open, close) - rnd() * 18;
+  const lo = Math.max(open, close) + rnd() * 18;
+  return { x: 20 + i * 17, open, close, hi, lo, up: close < open };
+});
+const line = candles.map((c, i) => `${i ? 'L' : 'M'}${c.x},${c.close}`).join(' ');
+
+// audio: waveform
+const bars = Array.from({ length: 64 }, (_, i) => {
+  const env = Math.sin((i / 63) * Math.PI) * 0.8 + 0.2;
+  return Math.max(4, env * (30 + rnd() * 70));
+});
+const barRects = (fill: string, opacity: number) =>
+  bars.map((h, i) => ({ x: 10 + i * 6, y: 130 - h, h: h * 2, fill, opacity }));
+
+// interactive: grid pixel
+const cells = Array.from({ length: 12 * 8 }, () => rnd());
+
+// cover: cincin konsentris
+const rings = Array.from({ length: 7 }, (_, i) => ({ r: 22 + i * 18, o: 0.15 + rnd() * 0.5 }));
+---
+
+<div class="absolute inset-0 overflow-hidden" style={`background:radial-gradient(120% 90% at 30% 20%, ${color}55, ${dark} 70%)`} aria-hidden="true">
+  {
+    kind === 'interactive' && (
+      <svg viewBox="0 0 400 225" class="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice">
+        {cells.map((v, i) => (
+          <rect
+            x={(i % 12) * 34 + 2}
+            y={Math.floor(i / 12) * 34 + 2}
+            width="30"
+            height="30"
+            rx="4"
+            fill={v > 0.9 ? accent : color}
+            opacity={v > 0.9 ? 0.85 : v * 0.18}
+          />
+        ))}
+      </svg>
+    )
+  }
+  {
+    kind === 'poster' && (
+      <div class="absolute inset-0 flex flex-col justify-between px-[8%] pt-[20%] pb-[8%]">
+        <div class="absolute inset-0" style={`background:linear-gradient(${150 + seed * 20}deg, transparent 20%, ${accent}55 50%, transparent 75%)`} />
+        <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black via-black/70 to-transparent" />
+        <p class="eyebrow relative text-center text-[0.6rem] text-bone/60">Terra Pictures presents</p>
+        <div class="relative text-center">
+          <p class="display text-[clamp(1.8rem,3.4vw,3.2rem)] leading-[0.9] uppercase">{title}</p>
+          <span class="mx-auto mt-4 block h-px w-10" style={`background:${accent}`} />
+          {client && <p class="eyebrow mt-4 text-[0.55rem] text-bone/50">{client}</p>}
+          <p class="mt-5 font-mono text-[0.55rem] tracking-widest text-bone/30">COMING SOON · POSTER</p>
+        </div>
+      </div>
+    )
+  }
+  {
+    kind === 'metrics' && (
+      <svg viewBox="0 0 400 260" class="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice">
+        {[60, 110, 160, 210].map((y) => (
+          <line x1="0" x2="400" y1={y} y2={y} stroke="#E1E1E1" stroke-opacity="0.08" />
+        ))}
+        {candles.map((c) => (
+          <g>
+            <line x1={c.x} x2={c.x} y1={c.hi} y2={c.lo} stroke={c.up ? accent : '#E1E1E1'} stroke-opacity="0.6" />
+            <rect
+              x={c.x - 5}
+              y={Math.min(c.open, c.close)}
+              width="10"
+              height={Math.max(2, Math.abs(c.open - c.close))}
+              fill={c.up ? accent : '#E1E1E1'}
+              opacity={c.up ? 0.85 : 0.35}
+            />
+          </g>
+        ))}
+        <path d={line} fill="none" stroke={accent} stroke-width="1.5" opacity="0.5" />
+      </svg>
+    )
+  }
+  {
+    kind === 'audio' && (
+      <>
+        {/* lapisan abu-abu */}
+        <svg viewBox="0 0 400 260" class="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice">
+          {barRects('#E1E1E1', 0.28).map((b) => <rect x={b.x} y={b.y} width="3" height={b.h} rx="1.5" fill={b.fill} opacity={b.opacity} />)}
+        </svg>
+        {/* lapisan warna, lebarnya mengikuti progress --p */}
+        <svg
+          viewBox="0 0 400 260"
+          class="absolute inset-0 size-full transition-[clip-path] duration-200 ease-linear"
+          preserveAspectRatio="xMidYMid slice"
+          style="clip-path: inset(0 calc(100% - var(--p, 38%)) 0 0)"
+        >
+          {barRects(accent, 0.95).map((b) => <rect x={b.x} y={b.y} width="3" height={b.h} rx="1.5" fill={b.fill} opacity={b.opacity} />)}
+        </svg>
+      </>
+    )
+  }
+  {
+    kind === 'cover' && (
+      <div class="absolute inset-0">
+        <svg viewBox="0 0 300 300" class="absolute inset-0 size-full">
+          {rings.map((r) => (
+            <circle cx="150" cy="150" r={r.r} fill="none" stroke={accent} stroke-opacity={r.o} stroke-width="1" />
+          ))}
+          <circle cx="150" cy="150" r="10" fill={accent} />
+        </svg>
+        <div class="absolute inset-x-0 bottom-0 p-[7%]">
+          <p class="display text-2xl leading-none md:text-3xl">{title}</p>
+          {client && <p class="eyebrow mt-2 text-[0.55rem] text-bone/60">{client}</p>}
+        </div>
+      </div>
+    )
+  }
+</div>

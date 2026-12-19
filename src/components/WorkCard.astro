@@ -1,0 +1,260 @@
+---
+import type { Division, Work, Track } from '../data/divisions';
+import PlaceholderArt, { type PlaceholderKind } from './PlaceholderArt.astro';
+
+interface Props {
+  work: Work;
+  division: Division;
+  index: number;
+  class?: string;
+  bare?: boolean; // hanya media (dipakai layout featured)
+}
+const { work, division: d, index, class: className = '', bare = false } = Astro.props;
+
+// Jenis preview per divisi (lihat komentar di src/data/divisions.ts)
+const kind: PlaceholderKind =
+  d.slug === 'pictures'
+    ? 'poster'
+    : d.slug === 'recordings'
+      ? work.format === 'cover'
+        ? 'cover'
+        : 'audio'
+      : d.slug;
+
+const aspect: Record<PlaceholderKind, string> = {
+  interactive: 'aspect-video',
+  poster: 'aspect-[3/4]',
+  metrics: 'aspect-[4/3]',
+  audio: 'aspect-[4/3]',
+  cover: 'aspect-square',
+};
+
+// daftar lagu yang bisa diputar: tracklist EP, atau satu file `audio`
+const tracks: Track[] = work.tracks?.length ? work.tracks : work.audio ? [{ title: work.title, src: work.audio }] : [];
+const playable = tracks.length > 0;
+const hasTracklist = tracks.length > 1;
+
+const external = !!work.href && /^https?:\/\//.test(work.href);
+const extAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+// kartu dengan pemutar tidak boleh berupa <a> (ada tombol di dalamnya)
+const Tag = work.href && !playable ? 'a' : 'article';
+const contain = work.imageFit === 'contain';
+---
+
+<Tag
+  href={Tag === 'a' ? work.href : undefined}
+  {...(Tag === 'a' ? extAttrs : {})}
+  class:list={['group block', className]}
+  data-cursor={playable ? undefined : work.href ? 'Open' : 'View'}
+  data-player={playable ? JSON.stringify(tracks.map((t) => t.src)) : undefined}
+  data-playing="false"
+  style={`--hc:${d.accent}${playable ? ';--p:0%' : ''}`}
+>
+  <div
+    class:list={['relative overflow-hidden rounded-2xl bg-ink-2', aspect[kind]]}
+    data-player-media={playable ? '' : undefined}
+    data-cursor={playable ? 'Play' : undefined}
+  >
+    <div class="absolute inset-0 transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.04] group-data-[playing=true]:scale-[1.04]">
+      {
+        kind === 'audio' ? (
+          <>
+            {work.image && <img src={work.image} alt="" class="absolute inset-0 size-full object-cover opacity-30" loading="lazy" decoding="async" />}
+            <PlaceholderArt kind="audio" seed={index + 1} color={d.color} accent={d.accent} dark={d.dark} />
+          </>
+        ) : work.image ? (
+          <div class="size-full" style={contain ? `background:${work.imageBg ?? d.dark}` : undefined}>
+            <img
+              src={work.image}
+              alt={work.title}
+              class:list={['size-full', contain ? 'object-contain p-[9%]' : 'object-cover']}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        ) : (
+          <PlaceholderArt kind={kind} seed={index + 1} color={d.color} accent={d.accent} dark={d.dark} title={work.title} client={work.client} />
+        )
+      }
+    </div>
+
+    <div class="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+      <span class="rounded-full bg-ink/60 px-3 py-1 text-xs backdrop-blur-md">{work.category}</span>
+      {work.year && <span class="font-mono text-xs text-bone/70">{work.year}</span>}
+    </div>
+
+    {
+      playable && (
+        <div
+          class:list={[
+            'absolute inset-x-0 bottom-0 flex items-center gap-3 p-4',
+            // cover art: cukup tombol di pojok supaya artwork tidak tertutup teks
+            kind === 'cover' ? 'justify-end' : 'bg-gradient-to-t from-black/70 to-transparent pt-10',
+          ]}
+        >
+          <button
+            type="button"
+            data-player-toggle
+            class="grid size-11 shrink-0 place-items-center rounded-full text-ink shadow-lg transition-transform hover:scale-110"
+            style={`background:${d.accent}`}
+            aria-label={`Play ${work.title}`}
+          >
+            <svg viewBox="0 0 24 24" class="ml-0.5 size-4 fill-current group-data-[playing=true]:hidden"><path d="M6 4l14 8-14 8z" /></svg>
+            <svg viewBox="0 0 24 24" class="hidden size-4 fill-current group-data-[playing=true]:block"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+          </button>
+          {kind !== 'cover' && (
+            <div class="min-w-0 flex-1">
+              <span data-player-time class="font-mono text-xs text-bone/70">{tracks[0].duration ?? '0:00'}</span>
+            </div>
+          )}
+          {/* progress tipis di bawah media */}
+          <span class="absolute inset-x-0 bottom-0 h-0.5 bg-bone/10">
+            <span class="block h-full w-(--p) transition-[width] duration-200 ease-linear" style={`background:${d.accent}`} />
+          </span>
+          <audio src={tracks[0].src} preload="none" />
+        </div>
+      )
+    }
+  </div>
+
+  {
+    !bare && (
+      <>
+        <div class="mt-5 flex items-start justify-between gap-6">
+          <div>
+            <h3 class="display text-2xl md:text-3xl">{work.title}</h3>
+            {work.client && <p class="mt-1 text-sm text-bone/50">{work.client}</p>}
+          </div>
+          {playable && work.href ? (
+            <a
+              href={work.href}
+              {...extAttrs}
+              data-cursor="Open"
+              aria-label={`Open ${work.title}`}
+              class="mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-line transition-all duration-500 hover:-rotate-45 hover:border-transparent hover:bg-(--hc) hover:text-ink"
+            >
+              <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          ) : (
+            !playable && (
+              <span class="mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-line transition-all duration-500 group-hover:-rotate-45 group-hover:border-transparent group-hover:bg-(--hc) group-hover:text-ink">
+                <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </span>
+            )
+          )}
+        </div>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-bone/60">{work.description}</p>
+
+        {hasTracklist && (
+          <div class="mt-6 flex items-center justify-between gap-4 pb-3 text-xs">
+            <span class="eyebrow text-[0.65rem] text-bone/40">Previews</span>
+            {work.href && (
+              <a
+                href={work.href}
+                {...extAttrs}
+                data-cursor="Listen"
+                class="inline-flex items-center gap-1.5 font-medium text-(--hc) transition-opacity hover:opacity-75"
+              >
+                Listen in full
+                <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current" stroke-width="2"><path d="M7 17L17 7M8 7h9v9" /></svg>
+              </a>
+            )}
+          </div>
+        )}
+        {hasTracklist && (
+          <ol class="border-t border-line">
+            {tracks.map((t, i) => (
+              <li>
+                <button
+                  type="button"
+                  data-player-track={i}
+                  class="group/track relative flex w-full items-center gap-4 overflow-hidden border-b border-line py-2.5 text-left text-sm text-bone/70 transition-colors hover:text-bone data-[active]:text-bone"
+                >
+                  <span class="w-5 shrink-0 font-mono text-xs text-bone/35 group-data-[active]/track:text-(--hc)">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span class="min-w-0 flex-1 truncate">{t.title}</span>
+                  <span data-track-time data-orig={t.duration ?? ''} class="shrink-0 font-mono text-xs text-bone/35 group-data-[active]/track:text-bone/70">{t.duration}</span>
+                  {/* progress lagu aktif */}
+                  <span class="absolute bottom-0 left-0 h-px w-(--tp,0%) bg-(--hc) opacity-0 group-data-[active]/track:opacity-100" />
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </>
+    )
+  }
+</Tag>
+
+<script>
+  // Pemutar untuk kartu Recordings: satu lagu (format 'audio') atau tracklist EP.
+  const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-player]')];
+  const audios = cards.map((c) => c.querySelector('audio')!);
+
+  cards.forEach((card, ci) => {
+    const srcs: string[] = JSON.parse(card.dataset.player!);
+    const audio = audios[ci];
+    const btn = card.querySelector<HTMLButtonElement>('[data-player-toggle]')!;
+    const time = card.querySelector<HTMLElement>('[data-player-time]');
+    const media = card.querySelector<HTMLElement>('[data-player-media]')!;
+    const rows = [...card.querySelectorAll<HTMLButtonElement>('[data-player-track]')];
+    let idx = 0;
+
+    const select = (i: number) => {
+      idx = i;
+      if (!audio.src.endsWith(srcs[i])) audio.src = srcs[i];
+      rows.forEach((r, ri) => {
+        r.toggleAttribute('data-active', ri === i);
+        const t = r.querySelector<HTMLElement>('[data-track-time]')!;
+        if (ri !== i) t.textContent = t.dataset.orig ?? ''; // kembalikan durasi asli
+      });
+    };
+    const play = () => {
+      audios.forEach((a) => a !== audio && a.pause()); // satu lagu sekaligus
+      if (!rows.some((r) => r.hasAttribute('data-active'))) select(idx);
+      audio.play();
+    };
+    const toggle = () => (audio.paused ? play() : audio.pause());
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggle();
+    });
+    rows.forEach((row, i) =>
+      row.addEventListener('click', () => {
+        if (i === idx && !audio.paused) return audio.pause();
+        if (i !== idx) select(i);
+        play();
+      }),
+    );
+    // klik di media: lompat ke posisi itu (format waveform) atau play/pause (cover)
+    media.addEventListener('click', (e) => {
+      if (!srcs.length) return;
+      if (rows.length || !audio.duration) return toggle();
+      const r = media.getBoundingClientRect();
+      audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+      if (audio.paused) play();
+    });
+
+    audio.addEventListener('play', () => (card.dataset.playing = 'true'));
+    audio.addEventListener('pause', () => (card.dataset.playing = 'false'));
+    audio.addEventListener('timeupdate', () => {
+      const p = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      card.style.setProperty('--p', `${p}%`);
+      rows[idx]?.style.setProperty('--tp', `${p}%`);
+      const label = `${fmt(audio.currentTime)} / ${fmt(audio.duration || 0)}`;
+      if (time) time.textContent = label;
+      const rowTime = rows[idx]?.querySelector<HTMLElement>('[data-track-time]');
+      if (rowTime) rowTime.textContent = label;
+    });
+    audio.addEventListener('ended', () => {
+      rows[idx]?.style.setProperty('--tp', '0%');
+      if (idx < srcs.length - 1) {
+        select(idx + 1); // lanjut ke lagu berikutnya
+        play();
+      } else card.style.setProperty('--p', '0%');
+    });
+  });
+</script>

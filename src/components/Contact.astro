@@ -1,0 +1,49 @@
+---
+import { divisions, site } from '../data/divisions';
+---
+
+<section id="contact" data-scroll-label="Contact" class="relative overflow-hidden py-32 md:py-48" data-theme-color="#E1E1E1">
+  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <div class="absolute bottom-[-30%] left-1/2 h-[70vmax] w-[120vmax] -translate-x-1/2 rounded-[50%] bg-[conic-gradient(from_180deg,var(--color-interactive),var(--color-pictures),var(--color-metrics),var(--color-recordings),var(--color-interactive))] opacity-25 blur-[120px]"></div>
+  </div>
+
+  <div class="container-x">
+    <p class="eyebrow text-bone/50" data-reveal>( Contact )</p>
+    <h2 class="display mt-8 text-[clamp(3rem,11vw,11rem)]" data-split>
+      <span class="split-line"><span>Got an idea?</span></span>
+      <span class="split-line"><span style="--delay:120ms" class="text-bone/40">Let's talk.</span></span>
+    </h2>
+
+    <div class="mt-16 grid gap-12 md:mt-24 md:grid-cols-[1.4fr_1fr]">
+      <div data-reveal>
+        <a
+          href={`mailto:${site.email}`}
+          data-cursor="Email"
+          class="group inline-flex items-center gap-4 border-b border-bone/30 pb-3 text-2xl transition-colors hover:border-bone md:text-4xl"
+        >
+          {site.email}
+          <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current transition-transform duration-500 group-hover:-rotate-45 md:size-8" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+        <p class="mt-6 text-bone/50">{site.phone} · {site.location}</p>
+      </div>
+
+      <div data-reveal style="--delay:120ms">
+        <p class="mb-4 text-sm text-bone/50">Which division do you need?</p>
+        <div class="flex flex-wrap gap-2">
+          {
+            divisions.map((d) => (
+              <a
+                href={`mailto:${site.email}?subject=${encodeURIComponent(`${d.name} project`)}`}
+                class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm transition-colors hover:border-transparent hover:bg-(--hc) hover:text-ink"
+                style={`--hc:${d.accent}`}
+              >
+                <img src={d.icon} alt="" class="size-4" width="16" height="16" />
+                {d.short}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

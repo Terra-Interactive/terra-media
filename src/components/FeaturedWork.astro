@@ -1,0 +1,56 @@
+---
+// Layout "featured": dipakai saat divisi baru punya 1 karya.
+// Media di kiri, detail besar di kanan, kartu ajakan melebar di bawah.
+import type { Division, Work } from '../data/divisions';
+import WorkCard from './WorkCard.astro';
+import InviteCard from './InviteCard.astro';
+
+interface Props {
+  work: Work;
+  division: Division;
+}
+const { work, division: d } = Astro.props;
+
+const poster = d.slug === 'pictures';
+const cover = d.slug === 'recordings' && work.format === 'cover';
+const cols = poster
+  ? 'md:grid-cols-[minmax(0,22rem)_1fr] lg:grid-cols-[minmax(0,24rem)_1fr]'
+  : cover
+    ? 'md:grid-cols-2'
+    : 'md:grid-cols-[1.35fr_1fr]';
+const external = !!work.href && /^https?:\/\//.test(work.href);
+---
+
+<div class:list={['grid grid-cols-1 items-center gap-10 md:gap-16', cols]}>
+  <div data-reveal>
+    <WorkCard work={work} division={d} index={0} bare />
+  </div>
+
+  <div data-reveal style="--delay:120ms">
+    <div class="flex flex-wrap items-center gap-3 text-sm text-bone/60">
+      <span class="rounded-full border border-line px-3 py-1">{work.category}</span>
+      {work.year && <span class="font-mono">{work.year}</span>}
+    </div>
+    <h3 class="display mt-6 text-5xl md:text-7xl">{work.title}</h3>
+    {work.client && <p class="eyebrow mt-5" style={`color:${d.accent}`}>{work.client}</p>}
+    <p class="mt-8 max-w-xl text-lg leading-relaxed text-bone/70">{work.description}</p>
+    {
+      work.href && (
+        <a
+          href={work.href}
+          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          data-cursor="Open"
+          class="mt-10 inline-flex items-center gap-3 rounded-full border border-bone/25 px-6 py-3 font-medium transition-colors hover:border-transparent hover:bg-(--hc) hover:text-ink"
+          style={`--hc:${d.accent}`}
+        >
+          Visit project
+          <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2"><path d="M7 17L17 7M8 7h9v9" /></svg>
+        </a>
+      )
+    }
+  </div>
+</div>
+
+<div class="mt-16 md:mt-20" data-reveal>
+  <InviteCard division={d} wide />
+</div>

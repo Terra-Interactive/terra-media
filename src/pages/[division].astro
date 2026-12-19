@@ -1,0 +1,91 @@
+---
+// Halaman detail tiap divisi: /interactive, /pictures, /metrics, /recordings
+import Layout from '../layouts/Layout.astro';
+import WorkCard from '../components/WorkCard.astro';
+import InviteCard from '../components/InviteCard.astro';
+import Contact from '../components/Contact.astro';
+import { divisions, type Division } from '../data/divisions';
+
+export function getStaticPaths() {
+  return divisions.map((d) => ({ params: { division: d.slug }, props: { d } }));
+}
+
+const { d } = Astro.props as { d: Division };
+const others = divisions.filter((x) => x.slug !== d.slug);
+const n = d.works.length;
+// poster (Pictures) 3 per baris tanpa zig-zag; lainnya 2 per baris zig-zag
+const poster = d.slug === 'pictures';
+const perRow = poster ? 3 : 2;
+const cols = poster ? 'sm:grid-cols-2 md:grid-cols-3' : 'md:grid-cols-2';
+---
+
+<Layout title={`${d.name} — ${d.tagline}`} description={d.description}>
+  <section id="top" data-scroll-label={d.short} data-scroll-icon={d.icon} class="relative overflow-hidden pt-36 pb-20 md:pt-48" data-theme-color={d.accent}>
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <div data-speed="-0.2" class="absolute inset-0">
+        <div class="absolute -top-1/4 right-[-10%] size-[60vmax] rounded-full opacity-35 blur-[140px]" style={`background:${d.color}`}></div>
+      </div>
+    </div>
+    <div class="container-x">
+      <a href="/" class="eyebrow inline-flex items-center gap-3 text-bone/50 transition-colors hover:text-bone" data-reveal>← Terra Media</a>
+      <img src={d.logo} alt={d.name} class="mt-12 w-[min(100%,720px)]" width="2000" height="630" data-reveal style="--delay:100ms" />
+      <p class="display mt-14 max-w-4xl text-3xl leading-[1.05] md:text-5xl" data-reveal style="--delay:200ms">{d.description}</p>
+      <ul class="mt-12 flex flex-wrap gap-2" data-reveal style="--delay:300ms">
+        {d.services.map((s) => <li class="rounded-full border border-line px-4 py-2 text-sm text-bone/70">{s}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="work" data-scroll-label="Work" class="py-20 md:py-28" data-theme-color={d.accent}>
+    <div class="container-x">
+      <div class="mb-12 flex items-end justify-between">
+        <h1 class="display text-5xl md:text-7xl">Work</h1>
+        <span class="font-mono text-sm text-bone/40">{String(d.works.length).padStart(2, '0')} projects</span>
+      </div>
+      <div class:list={['grid grid-cols-1 gap-x-8 gap-y-16', cols]}>
+        {
+          d.works.map((w, i) => (
+            <div data-reveal style={`--delay:${(i % perRow) * 120}ms`} class={!poster && i % 2 ? 'md:mt-24' : ''}>
+              <WorkCard work={w} division={d} index={i} />
+            </div>
+          ))
+        }
+        <!-- kartu ajakan di akhir grid -->
+        <div
+          data-reveal
+          style={`--delay:${(n % perRow) * 120}ms`}
+          class:list={[!poster && n % 2 && 'md:mt-24', n === 0 && 'md:col-span-full']}
+        >
+          <InviteCard division={d} empty={n === 0} class={`h-full ${n === 0 ? 'md:min-h-[26rem]' : poster ? 'md:aspect-[3/4]' : 'md:aspect-[4/3]'}`} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="other" data-scroll-label="Other divisions" class="border-t border-line py-20" data-theme-color="#E1E1E1">
+    <div class="container-x">
+      <p class="eyebrow mb-8 text-bone/50">Other divisions</p>
+      <div class="grid gap-4 sm:grid-cols-3">
+        {
+          others.map((o) => (
+            <a
+              href={`/${o.slug}`}
+              data-cursor="Open"
+              class="group relative isolate overflow-hidden rounded-2xl border border-line p-6 transition-colors hover:border-transparent"
+            >
+              <span
+                class="absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                style={`background:linear-gradient(135deg, ${o.dark}, ${o.color}55)`}
+              />
+              <img src={o.icon} alt="" class="size-10" width="40" height="40" />
+              <p class="display mt-10 text-3xl">{o.short}</p>
+              <p class="mt-1 text-sm text-bone/50">{o.tagline}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Contact />
+</Layout>

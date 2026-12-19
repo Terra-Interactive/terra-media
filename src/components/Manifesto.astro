@@ -1,0 +1,15 @@
+---
+// Teks yang "menyala" kata per kata mengikuti scroll.
+const text =
+  'Terra Media was born from a simple idea: great stories speak many languages. Code, pictures, sound, and data. We bring them all under one roof so your work stays whole from the first sketch to the final cut.';
+const words = text.split(' ');
+---
+
+<section id="about" data-scroll-label="About" class="relative py-28 md:py-44" data-theme-color="#E1E1E1">
+  <div class="container-x grid gap-10 md:grid-cols-[1fr_3fr]">
+    <p class="eyebrow text-bone/50" data-reveal>( About )</p>
+    <p class="display text-[clamp(2rem,4.6vw,4.5rem)] leading-[1.02]" data-scrub-words>
+      {words.map((w) => <span class="opacity-15 transition-opacity duration-300">{w} </span>)}
+    </p>
+  </div>
+</section>

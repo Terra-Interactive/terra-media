@@ -1,0 +1,61 @@
+---
+// Kartu ajakan "proyekmu bisa jadi berikutnya".
+// Mengisi ruang kosong saat karya masih sedikit (atau belum ada).
+import type { Division } from '../data/divisions';
+
+interface Props {
+  division: Division;
+  empty?: boolean; // true kalau divisi ini belum punya karya sama sekali
+  wide?: boolean; // versi banner melebar (dipakai saat ada 3 karya)
+  class?: string;
+}
+const { division: d, empty = false, wide = false, class: className = '' } = Astro.props;
+const article = /^[aeiou]/i.test(d.short) ? 'an' : 'a';
+---
+
+<a
+  href="#contact"
+  data-cursor="Talk"
+  class:list={[
+    'group relative isolate flex min-h-[18rem] flex-col justify-between overflow-hidden rounded-2xl border border-dashed border-bone/20 p-7 transition-colors duration-500 hover:border-transparent md:p-9',
+    wide && 'md:min-h-0 md:flex-row md:items-end md:justify-between md:gap-10',
+    className,
+  ]}
+  style={`--c:${d.color};--hi:${d.accent};--dk:${d.dark}`}
+>
+  <!-- latar yang muncul saat hover -->
+  <span
+    class="absolute inset-0 -z-10 opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+    style={`background:radial-gradient(120% 100% at 100% 100%, ${d.color}66, ${d.dark} 70%)`}
+  ></span>
+
+  <div class="flex items-center gap-3 self-start">
+    <span class="relative flex size-2.5">
+      <span class="absolute inline-flex size-full animate-ping rounded-full opacity-60" style={`background:${d.accent}`}></span>
+      <span class="relative inline-flex size-2.5 rounded-full" style={`background:${d.accent}`}></span>
+    </span>
+    <span class="eyebrow text-bone/60">{empty ? 'Showcase coming soon' : 'Open for projects'}</span>
+  </div>
+
+  <div class:list={['mt-16', wide && 'md:mt-0 md:flex md:items-end md:gap-10']}>
+    <p class="display text-3xl leading-[0.95] md:text-4xl">
+      {
+        empty ? (
+          <>Our first {d.short} showcase<br /><span class="text-bone/40">could be yours.</span></>
+        ) : (
+          <>Your project<br /><span class="text-bone/40">could be next.</span></>
+        )
+      }
+    </p>
+    <span
+      class:list={[
+        'mt-8 inline-flex shrink-0 items-center gap-3 rounded-full px-5 py-2.5 text-sm font-medium text-ink transition-transform duration-500 group-hover:translate-x-1',
+        wide && 'md:mt-0',
+      ]}
+      style={`background:${d.accent}`}
+    >
+      Start {article} {d.short} project
+      <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </span>
+  </div>
+</a>

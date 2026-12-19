@@ -1,0 +1,12 @@
+dist/
+.astro/
+node_modules/
+.env
+.env.*
+.DS_Store
+
+# File master/mentah (FLAC, EXE, PNG resolusi penuh) — terlalu besar untuk GitHub.
+# Situs hanya memakai versi yang sudah dikompres di public/work/.
+/terra recordings/
+/hello-hansip-by-terrainteractive/
+/one-more-day-by-terra-pictures/

@@ -1,0 +1,47 @@
+---
+import { divisions } from '../data/divisions';
+---
+
+<section id="divisions" data-scroll-label="Divisions" class="relative py-28 md:py-40" data-theme-color="#E1E1E1">
+  <div class="container-x">
+    <div class="mb-14 grid gap-8 md:mb-20 md:grid-cols-[1fr_1.4fr]">
+      <p class="eyebrow text-bone/50" data-reveal>( Divisions )</p>
+      <h2 class="display text-4xl md:text-6xl" data-split>
+        <span class="split-line"><span>Four divisions,</span></span>
+        <span class="split-line"><span style="--delay:100ms" class="text-bone/40">one standard of craft.</span></span>
+      </h2>
+    </div>
+
+    <ul class="border-t border-line">
+      {
+        divisions.map((d, i) => (
+          <li data-reveal style={`--delay:${i * 80}ms`}>
+            <a
+              href={`#${d.slug}`}
+              data-cursor="View"
+              class="group relative isolate grid grid-cols-[auto_1fr_auto] items-center gap-4 overflow-hidden border-b border-line py-7 md:grid-cols-[6rem_1fr_1fr_auto] md:gap-8 md:py-10"
+              style={`--c:${d.color}`}
+            >
+              <span
+                class="absolute inset-0 -z-10 origin-bottom scale-y-0 transition-transform duration-700 ease-out-expo group-hover:scale-y-100"
+                style={`background:linear-gradient(90deg, ${d.dark}, ${d.color}33)`}
+              />
+              <span class="font-mono text-sm text-bone/40">{d.index}</span>
+              <span class="display text-4xl transition-transform duration-700 ease-out-expo group-hover:translate-x-3 sm:text-5xl md:text-7xl">
+                {d.short}
+              </span>
+              <span class="hidden text-bone/60 md:block">{d.tagline}</span>
+              <img
+                src={d.icon}
+                alt=""
+                class="size-10 transition-transform duration-700 ease-out-expo group-hover:scale-125 group-hover:-rotate-12 md:size-14"
+                width="56"
+                height="56"
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,52 @@
+---
+import { divisions, site } from '../data/divisions';
+const year = new Date().getFullYear();
+---
+
+<footer class="relative border-t border-line pt-20 pb-10">
+  <div class="container-x">
+    <div class="grid gap-12 md:grid-cols-[2fr_1fr_1fr]">
+      <div>
+        <img src="/logos/terra-media.svg" alt="Terra Media" class="h-14 w-auto" width="178" height="56" />
+        <p class="mt-6 max-w-xs text-sm text-bone/50">{site.tagline}</p>
+      </div>
+      <div>
+        <p class="eyebrow mb-5 text-bone/40">Divisions</p>
+        <ul class="space-y-3">
+          {
+            divisions.map((d) => (
+              <li>
+                <a href={`/${d.slug}`} class="flex items-center gap-3 text-bone/70 transition-colors hover:text-bone">
+                  <img src={d.icon} alt="" class="size-4" width="16" height="16" />
+                  {d.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <p class="eyebrow mb-5 text-bone/40">Social</p>
+        <ul class="space-y-3">
+          {
+            site.socials.map((s) => (
+              <li>
+                <a href={s.href} class="text-bone/70 transition-colors hover:text-bone">{s.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- wordmark raksasa -->
+    <div class="mt-24 overflow-hidden" aria-hidden="true" data-reveal>
+      <img src="/logos/terra-media-wordmark.svg" alt="" class="w-full opacity-[0.07]" width="1209" height="629" />
+    </div>
+
+    <div class="mt-10 flex flex-col justify-between gap-4 text-xs text-bone/40 sm:flex-row">
+      <p>© {year} {site.name}. All rights reserved.</p>
+      <a href="#top" class="transition-colors hover:text-bone">Back to top ↑</a>
+    </div>
+  </div>
+</footer>

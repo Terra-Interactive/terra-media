@@ -1,0 +1,90 @@
+---
+import { divisions } from '../data/divisions';
+
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const link = (hash: string) => (isHome ? `#${hash}` : `/#${hash}`);
+---
+
+<header
+  id="site-nav"
+  data-hidden="false"
+  data-solid="false"
+  class="group fixed inset-x-0 top-0 z-50 transition-[transform,background-color,backdrop-filter] duration-700 ease-out-expo data-[hidden=true]:-translate-y-full data-[solid=true]:bg-ink/70 data-[solid=true]:backdrop-blur-xl"
+>
+  <nav class="container-x flex h-18 items-center justify-between gap-6 md:h-20" aria-label="Main navigation">
+    <a href={isHome ? '#top' : '/'} class="shrink-0" aria-label="Terra Media — home">
+      <img src="/logos/terra-media.svg" alt="Terra Media" class="h-8 w-auto md:h-9" width="114" height="36" />
+    </a>
+
+    <ul class="hidden items-center gap-1 lg:flex">
+      {
+        divisions.map((d) => (
+          <li>
+            <a
+              href={link(d.slug)}
+              class="group/link relative flex items-center gap-2 rounded-full px-4 py-2 text-sm text-bone/70 transition-colors hover:text-bone"
+            >
+              <span class="size-1.5 rounded-full transition-transform group-hover/link:scale-150" style={`background:${d.color}`} />
+              {d.short}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="flex items-center gap-3">
+      <a
+        href={link('contact')}
+        class="hidden rounded-full border border-bone/20 px-5 py-2.5 text-sm font-medium transition-colors hover:bg-bone hover:text-ink sm:inline-block"
+      >
+        Start a Project
+      </a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="relative z-[60] grid size-11 place-items-center rounded-full border border-bone/20 lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+      >
+        <span class="flex w-5 flex-col gap-1.5">
+          <span class="h-px w-full bg-bone transition-transform"></span>
+          <span class="h-px w-full bg-bone transition-transform"></span>
+        </span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- Menu mobile -->
+<div
+  id="mobile-menu"
+  class="pointer-events-none fixed inset-0 z-[45] flex flex-col justify-end bg-ink px-6 pb-12 opacity-0 transition-opacity duration-500 data-[open]:pointer-events-auto data-[open]:opacity-100 lg:hidden"
+>
+  <ul class="space-y-2">
+    {
+      divisions.map((d) => (
+        <li>
+          <a href={link(d.slug)} class="display flex items-baseline gap-4 text-5xl sm:text-6xl">
+            <span class="font-mono text-sm font-normal tracking-normal" style={`color:${d.accent}`}>{d.index}</span>
+            {d.short}
+          </a>
+        </li>
+      ))
+    }
+    <li>
+      <a href={link('contact')} class="display flex items-baseline gap-4 text-5xl text-bone/50 sm:text-6xl">
+        <span class="font-mono text-sm font-normal tracking-normal">05</span>Contact
+      </a>
+    </li>
+  </ul>
+</div>
+
+<style>
+  #menu-toggle[aria-expanded='true'] > span > span:first-child {
+    transform: translateY(3.5px) rotate(45deg);
+  }
+  #menu-toggle[aria-expanded='true'] > span > span:last-child {
+    transform: translateY(-3.5px) rotate(-45deg);
+  }
+</style>

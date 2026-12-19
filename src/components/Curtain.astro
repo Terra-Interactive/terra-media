@@ -1,0 +1,87 @@
+---
+// Tirai transisi saat lompat ke section yang jauh.
+// Dikontrol oleh src/scripts/navigation.ts lewat data-state: idle → in → out → idle
+---
+
+<div id="curtain" data-state="idle" aria-hidden="true">
+  <div class="curtain-panel">
+    <div class="curtain-content">
+      <img data-curtain-icon src="" alt="" width="64" height="64" hidden />
+      <span data-curtain-label class="display"></span>
+    </div>
+    <span class="curtain-line"></span>
+  </div>
+</div>
+
+<style is:global>
+  #curtain {
+    --curtain-color: #e1e1e1;
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .curtain-panel {
+    position: absolute;
+    inset: -2px 0;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(80% 60% at 50% 110%, color-mix(in srgb, var(--curtain-color) 35%, transparent), transparent 70%),
+      var(--color-ink);
+    transform: translate3d(0, 101%, 0);
+  }
+  /* garis warna di tepi atas tirai */
+  .curtain-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--curtain-color);
+    box-shadow: 0 0 40px 4px var(--curtain-color);
+  }
+  .curtain-content {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    opacity: 0;
+    transform: translate3d(0, 30px, 0);
+  }
+  .curtain-content img {
+    width: clamp(2.5rem, 5vw, 4rem);
+    height: auto;
+  }
+  .curtain-content .display {
+    font-size: clamp(2.5rem, 8vw, 7rem);
+    color: var(--color-bone);
+  }
+
+  #curtain[data-state='idle'] {
+    visibility: hidden;
+  }
+  #curtain[data-state='in'] {
+    pointer-events: auto;
+  }
+  #curtain[data-state='in'] .curtain-panel {
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  #curtain[data-state='in'] .curtain-content {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.5s ease 0.35s,
+      transform 0.8s var(--ease-out-expo) 0.35s;
+  }
+  #curtain[data-state='out'] .curtain-panel {
+    transform: translate3d(0, -101%, 0);
+    transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  #curtain[data-state='out'] .curtain-content {
+    opacity: 0;
+    transform: translate3d(0, -30px, 0);
+    transition: opacity 0.3s ease, transform 0.6s ease;
+  }
+</style>
