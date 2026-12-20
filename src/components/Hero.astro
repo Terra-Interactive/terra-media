@@ -3,8 +3,8 @@ import { divisions, site } from '../data/divisions';
 ---
 
 <section id="top" data-scroll-label="Intro" class="relative flex min-h-svh flex-col overflow-hidden pt-28 pb-10" data-theme-color="#E1E1E1">
-  <!-- Blob warna brand di belakang -->
-  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+  <!-- Blob warna brand di belakang; memudar ke bawah supaya menyatu dengan section berikutnya -->
+  <div class="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_50%,transparent_100%)]" aria-hidden="true">
     <div data-speed="-0.25" class="absolute inset-0">
       <div class="animate-drift absolute top-[8%] left-[55%] size-[46vmax] rounded-full bg-interactive opacity-30 blur-[110px] [animation:drift_18s_ease-in-out_infinite]"></div>
       <div class="animate-drift absolute top-[40%] left-[20%] size-[38vmax] rounded-full bg-pictures opacity-20 blur-[120px] [animation:drift_22s_ease-in-out_infinite_reverse]"></div>
