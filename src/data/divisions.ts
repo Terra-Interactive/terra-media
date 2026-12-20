@@ -256,8 +256,10 @@ export const divisions: Division[] = [
 export const site = {
   name: 'Terra Media',
   tagline: 'One home for stories, code, sound, and data.',
-  email: 'hello@terramedia.example', // TODO: ganti email asli
-  phone: '+62 000 0000 0000', // TODO: ganti nomor asli
+  email: 'len.terramedia@gmail.com',
+  // Nomor WhatsApp bisnis, format internasional tanpa spasi/tanda, mis. '6281234567890'.
+  // Kosongkan ('') untuk menyembunyikan baris WhatsApp di bagian Contact.
+  whatsapp: '',
   location: 'Indonesia',
   socials: [
     { label: 'Instagram', href: 'https://www.instagram.com/terramedia.ent' },

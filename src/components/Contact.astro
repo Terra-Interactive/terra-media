@@ -19,12 +19,20 @@ import { divisions, site } from '../data/divisions';
         <a
           href={`mailto:${site.email}`}
           data-cursor="Email"
-          class="group inline-flex items-center gap-4 border-b border-bone/30 pb-3 text-2xl transition-colors hover:border-bone md:text-4xl"
+          class="group inline-flex items-center gap-4 border-b border-bone/30 pb-3 text-[clamp(1.25rem,5.6vw,1.5rem)] transition-colors hover:border-bone md:text-4xl"
         >
           {site.email}
           <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current transition-transform duration-500 group-hover:-rotate-45 md:size-8" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
-        <p class="mt-6 text-bone/50">{site.phone} · {site.location}</p>
+        <p class="mt-6 text-bone/50">
+          {site.whatsapp && (
+            <>
+              <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" class="text-bone/80 transition-colors hover:text-bone">WhatsApp</a>
+              {' · '}
+            </>
+          )}
+          {site.location}
+        </p>
       </div>
 
       <div data-reveal style="--delay:120ms">
