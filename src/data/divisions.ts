@@ -91,6 +91,15 @@ export const divisions: Division[] = [
         href: 'https://stanza-terra.vercel.app/',
       },
       {
+        title: 'Lockey',
+        category: 'Desktop App',
+        client: 'Open source',
+        description:
+          'Free, open-source folder lock for Windows. Turns a folder into a single encrypted .lockey file (XChaCha20-Poly1305 with Argon2id) that hides even the file names. No account, no server: your files and password never leave your computer.',
+        image: '/work/interactive/lockey.webp',
+        href: 'https://lockey-terra.vercel.app/',
+      },
+      {
         title: 'Hello! Hansip',
         category: 'Game · Game Jam',
         year: '2026',
